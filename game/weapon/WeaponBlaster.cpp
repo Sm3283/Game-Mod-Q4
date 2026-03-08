@@ -404,6 +404,8 @@ stateResult_t rvWeaponBlaster::State_Fire ( const stateParms_t& parms ) {
 	};	
 	switch ( parms.stage ) {
 		case FIRE_INIT:	
+			// Add a line of code that summons a monster on the players team
+
 
 			StopSound ( SND_CHANNEL_ITEM, false );
 			viewModel->SetShaderParm ( BLASTER_SPARM_CHARGEGLOW, 0 );
@@ -425,7 +427,11 @@ stateResult_t rvWeaponBlaster::State_Fire ( const stateParms_t& parms ) {
 			}
 
 
-	
+			//edit the attack code to make it not deal damage
+			idEntity* grunt;
+			grunt->spawnArgs.Set("classname", "rvMonsterGrunt");
+			grunt->Spawn();
+
 			if ( gameLocal.time - fireHeldTime > chargeTime ) {	
 				Attack ( true, 1, spread, 0, 1.0f );
 				PlayEffect ( "fx_chargedflash", barrelJointView, false );
