@@ -402,6 +402,12 @@ stateResult_t rvWeaponBlaster::State_Fire ( const stateParms_t& parms ) {
 		FIRE_INIT,
 		FIRE_WAIT,
 	};	
+	const char* key, * value;
+	int			i;
+	float		yaw;
+	idVec3		org;
+	idDict		dict;
+	idEntity* newEnt = NULL;
 	switch ( parms.stage ) {
 		case FIRE_INIT:	
 			// Add a line of code that summons a monster on the players team
@@ -428,23 +434,37 @@ stateResult_t rvWeaponBlaster::State_Fire ( const stateParms_t& parms ) {
 
 
 			//edit the attack code to make it not deal damage
-			idEntity* grunt;
-			grunt->spawnArgs.Set("classname", "rvMonsterGrunt");
-			grunt->Spawn();
+			
+
+			yaw = player->viewAngles.yaw;
+
+			dict.Set("classname", "monster_berserker");
+			dict.Set("angle", va("%f", yaw + 180));
+
+			org = player->GetPhysics()->GetOrigin() + idAngles(0, yaw, 0).ToForward() * 80 + idVec3(0, 0, 1);
+			dict.Set("origin", org.ToString());
+			dict.Set("team", "0");
+
+
+			// RAVEN BEGIN
+			// kfuller: want to know the name of the entity I spawned
+			
+			gameLocal.SpawnEntityDef(dict, &newEnt);
+
 
 			if ( gameLocal.time - fireHeldTime > chargeTime ) {	
 				Attack ( true, 1, spread, 0, 1.0f );
 				PlayEffect ( "fx_chargedflash", barrelJointView, false );
 				PlayAnim( ANIMCHANNEL_ALL, "chargedfire", parms.blendFrames );
-			} else {
-				Attack ( false, 1, spread, 0, 1.0f );
-				PlayEffect ( "fx_normalflash", barrelJointView, false );
-				PlayAnim( ANIMCHANNEL_ALL, "fire", parms.blendFrames );
 			}
-			fireHeldTime = 0;
-			
-			return SRESULT_STAGE(FIRE_WAIT);
-		
+			else {
+				Attack(false, 1, spread, 0, 1.0f);
+				PlayEffect("fx_normalflash", barrelJointView, false);
+				PlayAnim(ANIMCHANNEL_ALL, "fire", parms.blendFrames);
+				fireHeldTime = 0;
+
+				return SRESULT_STAGE(FIRE_WAIT);
+			}
 		case FIRE_WAIT:
 			if ( AnimDone ( ANIMCHANNEL_ALL, 4 ) ) {
 				SetState ( "Idle", 4 );
